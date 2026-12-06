@@ -21,6 +21,12 @@ class WidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             ACTION_TOGGLE -> {
                 Store.toggleFace(context)
+                // Mise à jour ciblée du titre (la mise à jour complète ne le rafraîchissait pas toujours).
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(ComponentName(context, WidgetProvider::class.java))
+                val title = RemoteViews(context.packageName, R.layout.widget)
+                title.setTextViewText(R.id.face_title, faceTitle(context))
+                manager.partiallyUpdateAppWidget(ids, title)
                 refreshAll(context)
             }
             ACTION_REFRESH -> refreshAll(context)
@@ -32,6 +38,8 @@ class WidgetProvider : AppWidgetProvider() {
         const val ACTION_TOGGLE = "fr.japon.quickadd.TOGGLE"
         const val ACTION_REFRESH = "fr.japon.quickadd.REFRESH"
         const val PLANIFIER_URL = "https://www.notion.so/42e7e5d955968147b824d961000fb136"
+
+        fun faceTitle(c: Context) = if (Store.face(c) == 0) "Aujourd'hui · Inbox" else "Urgent · Deadlines"
 
         fun refreshAll(c: Context) {
             val manager = AppWidgetManager.getInstance(c)
@@ -53,8 +61,7 @@ class WidgetProvider : AppWidgetProvider() {
 
         fun views(c: Context, widgetId: Int): RemoteViews {
             val rv = RemoteViews(c.packageName, R.layout.widget)
-            val face = Store.face(c)
-            rv.setTextViewText(R.id.face_title, if (face == 0) "Aujourd'hui · Inbox" else "Urgent · Deadlines")
+            rv.setTextViewText(R.id.face_title, faceTitle(c))
 
             val service = Intent(c, WidgetService::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)

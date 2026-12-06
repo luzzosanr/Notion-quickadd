@@ -21,7 +21,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 }
 
-/** Actions du widget : { id, fait } ou { id, urgent, important }. */
+/** Actions du widget : { id, fait }, { id, aujourdhui } ou { id, urgent, important }. */
 export async function POST(request: Request): Promise<Response> {
   const denied = checkAuth(request);
   if (denied) return denied;
@@ -35,6 +35,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!/^[0-9a-f-]{32,36}$/i.test(id)) return error('Identifiant invalide', 400);
   const props: Record<string, unknown> = {};
   if (typeof body.fait === 'boolean') props.Fait = { checkbox: body.fait };
+  if (typeof body.aujourdhui === 'boolean') props["Aujourd'hui"] = { checkbox: body.aujourdhui };
   if (typeof body.urgent === 'boolean') props.Urgent = { checkbox: body.urgent };
   if (typeof body.important === 'boolean') props.Important = { checkbox: body.important };
   if (Object.keys(props).length === 0) return error('Rien à modifier', 400);

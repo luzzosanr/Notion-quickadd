@@ -14,6 +14,7 @@ import org.json.JSONObject
  * Actions sur une ligne du widget.
  * - OPEN : ouvre la tâche dans l'appli Notion.
  * - DONE : coche Fait.
+ * - TODAY : ajoute / retire de « Aujourd'hui ».
  * - FLAGS : fenêtre Urgent / Important ; rien ne change avant « Valider ».
  */
 class ItemActivity : Activity() {
@@ -28,6 +29,8 @@ class ItemActivity : Activity() {
         const val ACTION_OPEN = "open"
         const val ACTION_DONE = "done"
         const val ACTION_FLAGS = "flags"
+        const val ACTION_TODAY = "today"
+        const val EXTRA_TODAY = "today_value"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +44,10 @@ class ItemActivity : Activity() {
             }
             ACTION_DONE -> send(JSONObject().put("id", id).put("fait", true), "Fait ✓")
             ACTION_FLAGS -> flagsDialog(id)
+            ACTION_TODAY -> {
+                val value = intent.getBooleanExtra(EXTRA_TODAY, true)
+                send(JSONObject().put("id", id).put("aujourdhui", value), if (value) "Ajouté à aujourd'hui ✓" else "Retiré d'aujourd'hui")
+            }
             else -> finish()
         }
     }

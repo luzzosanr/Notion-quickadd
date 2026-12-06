@@ -22,9 +22,12 @@ export interface WidgetItem {
   important: boolean;
   deadline?: string;
   overdue: boolean;
+  aujourdhui: boolean;
 }
 
 export interface WidgetData {
+  /** Deadline dépassée : toujours en haut, sur les 2 faces, et retirées des autres sections. */
+  retard: WidgetItem[];
   aujourdhui: WidgetItem[];
   inbox: WidgetItem[];
   urgent: WidgetItem[];
@@ -43,6 +46,7 @@ function toItem(r: TaskRow, now: Date): WidgetItem {
     important: r.important,
     deadline: r.deadline,
     overdue: r.deadline ? daysUntil(r.deadline, now) < 0 : false,
+    aujourdhui: r.aujourdhui,
   };
 }
 
@@ -59,13 +63,16 @@ export function isInbox(r: TaskRow): boolean {
 }
 
 /**
- * Les 2 faces du widget.
- * Face 1 : Aujourd'hui, Inbox. Face 2 : Urgent (important ou non), Deadlines ≤ 7 j ou dépassées (hors urgentes).
+ * Les 2 faces du widget, précédées des tâches en retard (deadline dépassée).
+ * Face 1 : Aujourd'hui, Inbox. Face 2 : Urgent (important ou non), Deadlines ≤ 7 j (hors urgentes).
  */
 export function buildWidgetData(rows: TaskRow[], now: Date): WidgetData {
-  const open = rows.filter((r) => !r.fait).sort(byDeadlineThenCreated);
+  const sorted = rows.filter((r) => !r.fait).sort(byDeadlineThenCreated);
+  const late = (r: TaskRow) => Boolean(r.deadline && daysUntil(r.deadline, now) < 0);
+  const open = sorted.filter((r) => !late(r));
   const map = (list: TaskRow[]) => list.map((r) => toItem(r, now));
   return {
+    retard: map(sorted.filter(late)),
     aujourdhui: map(open.filter((r) => r.aujourdhui)),
     inbox: map(open.filter(isInbox)),
     urgent: map(open.filter((r) => r.urgent)),

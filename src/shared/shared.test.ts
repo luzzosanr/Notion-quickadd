@@ -108,13 +108,17 @@ describe('widget', () => {
   ];
   const w = buildWidgetData(rows, SAT);
   const names = (l: { title: string }[]) => l.map((i) => i.title);
+  it('en retard : à part, en haut, retiré des autres sections', () => {
+    expect(names(w.retard)).toEqual(['depassee']);
+    expect(w.retard[0].overdue).toBe(true);
+  });
   it('face 1', () => {
     expect(names(w.aujourdhui)).toEqual(['jour']);
+    expect(w.aujourdhui[0].aujourdhui).toBe(true);
     expect(names(w.inbox)).toEqual(['inbox']);
   });
-  it('face 2 : urgent (important ou non), deadlines ≤ 7 j ou dépassées, triées', () => {
+  it('face 2 : urgent (important ou non), deadlines ≤ 7 j non dépassées', () => {
     expect(names(w.urgent)).toEqual(['urgent-seul']);
-    expect(names(w.deadlines)).toEqual(['depassee', 'deadline-proche']);
-    expect(w.deadlines[0].overdue).toBe(true);
+    expect(names(w.deadlines)).toEqual(['deadline-proche']);
   });
 });
