@@ -1,12 +1,13 @@
 import { checkAuth, json, notionFailure } from './_lib/http.js';
-import { getDomaines } from './_lib/notion.js';
+import { getDomaines, getIdeaOptions } from './_lib/notion.js';
 
-/** Options du Domaine, lues dans Notion (sert aussi à vérifier le code d'accès). */
+/** Options lues dans Notion : Domaine des tâches, Type et Statut des idées (sert aussi à vérifier le code). */
 export async function GET(request: Request): Promise<Response> {
   const denied = checkAuth(request);
   if (denied) return denied;
   try {
-    return json({ domaines: await getDomaines() });
+    const [domaines, idea] = await Promise.all([getDomaines(), getIdeaOptions()]);
+    return json({ domaines, ideaTypes: idea.types, ideaStatuses: idea.statuses });
   } catch (e) {
     return notionFailure(e);
   }

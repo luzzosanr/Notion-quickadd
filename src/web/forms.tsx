@@ -130,19 +130,45 @@ export function NoteForm(props: { value: string; onChange: (v: string) => void }
   );
 }
 
+export interface IdeaInput {
+  title: string;
+  details: string;
+  type: string;
+  status: string;
+}
+
+export const emptyIdea = (): IdeaInput => ({ title: '', details: '', type: 'App', status: 'Idea' });
+
 export function IdeaForm(props: {
-  value: { title: string; details: string };
-  onChange: (v: { title: string; details: string }) => void;
+  value: IdeaInput;
+  onChange: (v: IdeaInput) => void;
+  types: string[];
+  statuses: string[];
 }) {
+  const v = props.value;
   return (
     <div className="space-y-4">
       <input
         autoFocus
         className={inputClass}
-        placeholder="Idée d'appli…"
+        placeholder="Idée…"
         value={props.value.title}
         onChange={(e) => props.onChange({ ...props.value, title: e.target.value })}
       />
+      <Row label="Type">
+        {props.types.map((t) => (
+          <Chip key={t} active={v.type === t} onClick={() => props.onChange({ ...v, type: t })}>
+            {t}
+          </Chip>
+        ))}
+      </Row>
+      <Row label="Statut">
+        {props.statuses.map((t) => (
+          <Chip key={t} active={v.status === t} onClick={() => props.onChange({ ...v, status: t })}>
+            {t}
+          </Chip>
+        ))}
+      </Row>
       <textarea
         className={`${inputClass} min-h-36`}
         placeholder="Détails (facultatif)"

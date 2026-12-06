@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as postTask } from '../api/task';
 import { POST as postNote } from '../api/note';
 import { POST as postWidget } from '../api/widget';
+import { POST as postIdea } from '../api/idea';
 
 const calls: { url: string; init: RequestInit }[] = [];
 
@@ -14,7 +15,15 @@ beforeEach(() => {
     vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, init });
       if (url.includes('/databases/') && !url.endsWith('/query')) {
-        return new Response(JSON.stringify({ properties: { Domaine: { type: 'select', select: { options: [{ name: 'Admin' }] } } } }));
+        return new Response(
+          JSON.stringify({
+            properties: {
+              Domaine: { type: 'select', select: { options: [{ name: 'Admin' }] } },
+              Type: { type: 'select', select: { options: [{ name: 'App' }, { name: 'Jeu' }] } },
+              Status: { type: 'status', status: { options: [{ name: 'Idea' }, { name: 'Todo' }] } },
+            },
+          }),
+        );
       }
       if (url.includes('/pages/') && (!init.method || init.method === 'GET')) {
         return new Response(JSON.stringify({ id: 'x', parent: { type: 'database_id', database_id: 'aaaaaaaa-0000-0000-0000-000000000000' } }));
@@ -71,5 +80,17 @@ describe('API', () => {
     const r = await postWidget(req('/api/widget', { id: '0123456789abcdef0123456789abcdef', fait: true }));
     expect(r.status).toBe(502);
     expect(calls.some((c) => c.init.method === 'PATCH')).toBe(false);
+  });
+
+  it('idée : type et statut choisis, option inconnue → valeur par défaut', async () => {
+    await postIdea(req('/api/idea', { title: 'Jeu de cartes', type: 'Jeu', status: 'Todo' }));
+    let sent = JSON.parse(String(calls.find((c) => c.url.endsWith('/pages'))!.init.body));
+    expect(sent.properties.Type).toEqual({ select: { name: 'Jeu' } });
+    expect(sent.properties.Status).toEqual({ status: { name: 'Todo' } });
+    calls.length = 0;
+    await postIdea(req('/api/idea', { title: 'x', type: 'Inventé', status: 'Bidon' }));
+    sent = JSON.parse(String(calls.find((c) => c.url.endsWith('/pages'))!.init.body));
+    expect(sent.properties.Type).toEqual({ select: { name: 'App' } });
+    expect(sent.properties.Status).toEqual({ status: { name: 'Idea' } });
   });
 });

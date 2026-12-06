@@ -47,7 +47,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data;
 }
 
-export const fetchDomaines = () => request<{ domaines: string[] }>('/api/domains').then((r) => r.domaines);
+export interface Options {
+  domaines: string[];
+  ideaTypes: string[];
+  ideaStatuses: string[];
+}
+
+export const fetchOptions = () => request<Options>('/api/domains');
 
 export interface SendResult {
   ok: boolean;
