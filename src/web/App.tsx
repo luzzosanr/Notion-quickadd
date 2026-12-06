@@ -18,6 +18,7 @@ import {
 } from './client';
 import { IdeaForm, NoteForm, TaskForm, taskButtonLabel } from './forms';
 import { takeShared } from './shared';
+import { closePopup, isPopup, nativeShared, shareCodeWithNative } from './native';
 import { Files, inputClass } from './ui';
 
 const TAB_KEY = 'nqa-tab';
@@ -38,7 +39,9 @@ export function App() {
   const [code, setCodeState] = useState<string | null>(() => {
     const fromUrl = takeCodeFromUrl();
     if (fromUrl) setCode(fromUrl);
-    return getCode();
+    const code = getCode();
+    if (code) shareCodeWithNative(code);
+    return code;
   });
   if (!code) return <CodeGate onDone={setCodeState} />;
   return <Capture onLogout={() => (setCode(null), setCodeState(null))} />;
@@ -53,6 +56,7 @@ function CodeGate(props: { onDone: (c: string) => void }) {
         e.preventDefault();
         if (isBlank(value)) return;
         setCode(value.trim());
+        shareCodeWithNative(value.trim());
         props.onDone(value.trim());
       }}
     >
@@ -104,8 +108,14 @@ function Capture(props: { onLogout: () => void }) {
     const flush = () => flushQueue().then(setPending);
     flush();
     window.addEventListener('online', flush);
-    if (new URLSearchParams(location.search).get('shared')) {
-      takeShared().then((s) => {
+    const fromNative = nativeShared();
+    const shared = fromNative
+      ? Promise.resolve(fromNative)
+      : new URLSearchParams(location.search).get('shared')
+        ? takeShared()
+        : null;
+    if (shared) {
+      shared.then((s) => {
         if (!s) return;
         setFiles(s.files);
         const kind = initialTab();
@@ -115,7 +125,7 @@ function Capture(props: { onLogout: () => void }) {
           if (kind === 'task') setTask((t) => ({ ...t, title, details }));
           else setIdea({ title, details: details ?? '' });
         }
-        history.replaceState(null, '', '/?tab=' + kind);
+        history.replaceState(null, '', location.pathname + '?tab=' + kind + (isPopup() ? '&popup=1' : ''));
       });
     }
     return () => window.removeEventListener('online', flush);
@@ -149,6 +159,7 @@ function Capture(props: { onLogout: () => void }) {
     try {
       const r = await send(tab, f, files);
       reset();
+      if (isPopup() && !r.warnings?.length) return closePopup();
       showToast(r.warnings?.length ? `Envoyé, mais : ${r.warnings.join(' · ')}` : 'Envoyé ✓', Boolean(r.warnings?.length));
     } catch (e) {
       if (isRetryable(e) && !files.length) {
@@ -156,6 +167,7 @@ function Capture(props: { onLogout: () => void }) {
         setPending(readQueue().length);
         reset();
         showToast('Pas de réseau : gardé, envoi automatique plus tard');
+        if (isPopup()) setTimeout(closePopup, 1500);
       } else {
         showToast(e instanceof Error ? e.message : 'Erreur', true);
         if (e instanceof ApiError && e.status === 401) props.onLogout();

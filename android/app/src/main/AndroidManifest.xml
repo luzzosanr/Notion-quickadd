@@ -20,10 +20,6 @@
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://${webHost}/" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/bg" />
             <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/bg" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -32,14 +28,25 @@
             </intent-filter>
         </activity>
 
-        <!-- 3 entrées dans le menu Partager d'Android : chacune ouvre la saisie sur le bon onglet. -->
+        <!-- Saisie en pop-up : icône de l'appli, bouton + du widget, et 3 entrées du menu Partager. -->
+        <activity
+            android:name=".QuickAddActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/app_name"
+            android:taskAffinity=""
+            android:theme="@style/Popup"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <activity-alias
             android:name=".ShareNote"
             android:exported="true"
             android:label="@string/share_note"
-            android:targetActivity=".MainActivity">
-            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://${webHost}/?tab=note" />
-            <meta-data android:name="android.support.customtabs.trusted.SHARE_TARGET" android:resource="@string/share_target_note" />
+            android:targetActivity=".QuickAddActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
@@ -51,9 +58,7 @@
             android:name=".ShareTask"
             android:exported="true"
             android:label="@string/share_task"
-            android:targetActivity=".MainActivity">
-            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://${webHost}/?tab=task" />
-            <meta-data android:name="android.support.customtabs.trusted.SHARE_TARGET" android:resource="@string/share_target_task" />
+            android:targetActivity=".QuickAddActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
@@ -65,9 +70,7 @@
             android:name=".ShareIdea"
             android:exported="true"
             android:label="@string/share_idea"
-            android:targetActivity=".MainActivity">
-            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://${webHost}/?tab=idea" />
-            <meta-data android:name="android.support.customtabs.trusted.SHARE_TARGET" android:resource="@string/share_target_idea" />
+            android:targetActivity=".QuickAddActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />

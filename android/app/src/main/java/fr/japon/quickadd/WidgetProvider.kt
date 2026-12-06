@@ -46,9 +46,8 @@ class WidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        private fun view(c: Context, url: String, req: Int, inApp: Boolean): PendingIntent {
+        private fun view(c: Context, url: String, req: Int): PendingIntent {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (inApp) intent.setClass(c, MainActivity::class.java)
             return PendingIntent.getActivity(c, req, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 
@@ -66,8 +65,15 @@ class WidgetProvider : AppWidgetProvider() {
             rv.setOnClickPendingIntent(R.id.btn_toggle, broadcast(c, ACTION_TOGGLE, 1))
             rv.setOnClickPendingIntent(R.id.face_title, broadcast(c, ACTION_TOGGLE, 2))
             rv.setOnClickPendingIntent(R.id.btn_refresh, broadcast(c, ACTION_REFRESH, 3))
-            rv.setOnClickPendingIntent(R.id.btn_add, view(c, "https://${BuildConfig.WEB_HOST}/?tab=task", 4, true))
-            rv.setOnClickPendingIntent(R.id.btn_notion, view(c, PLANIFIER_URL, 5, false))
+            rv.setOnClickPendingIntent(
+                R.id.btn_add,
+                PendingIntent.getActivity(
+                    c, 4,
+                    Intent(c, QuickAddActivity::class.java).putExtra("tab", "task").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            rv.setOnClickPendingIntent(R.id.btn_notion, view(c, PLANIFIER_URL, 5))
 
             // Modèle des clics sur les lignes : complété par chaque ligne (ouvrir / Fait / pastille U-I).
             val template = Intent(c, ItemActivity::class.java)

@@ -24,13 +24,6 @@ android {
             "string", "asset_statements",
             esc("""[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://$webHost"}}]"""),
         )
-        for (tab in listOf("note", "task", "idea")) {
-            resValue(
-                "string", "share_target_$tab",
-                esc("""{"action": "https://$webHost/share/$tab", "method": "POST", "enctype": "multipart/form-data", """ +
-                    """"params": {"title": "title", "text": "text", "url": "url", "files": [{"name": "files", "accept": ["*/*"]}]}}"""),
-            )
-        }
     }
 
     // La clé de signature n'est jamais dans le dépôt : elle vient des secrets GitHub (variables d'environnement).
