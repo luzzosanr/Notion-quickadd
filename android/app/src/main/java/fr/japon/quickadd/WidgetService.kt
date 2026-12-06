@@ -16,7 +16,7 @@ class WidgetService : RemoteViewsService() {
 }
 
 private sealed class Entry {
-    data class Header(val text: String) : Entry()
+    data class Header(val text: String, val alert: Boolean = false) : Entry()
     data class Item(val o: JSONObject) : Entry()
     data class Info(val text: String) : Entry()
 }
@@ -48,6 +48,12 @@ private class Factory(private val c: Context) : RemoteViewsService.RemoteViewsFa
         val list = mutableListOf<Entry>()
         info?.let { list += Entry.Info(it) }
         if (data != null) {
+            // Deadlines dépassées : toujours tout en haut, quelle que soit la face.
+            val late = data.optJSONArray("retard") ?: JSONArray()
+            if (late.length() > 0) {
+                list += Entry.Header("⚠ En retard (${late.length()})", true)
+                for (i in 0 until late.length()) list += Entry.Item(late.getJSONObject(i))
+            }
             val sections = if (Store.face(c) == 0) {
                 listOf("Aujourd'hui" to "aujourdhui", "Inbox" to "inbox")
             } else {
@@ -73,6 +79,7 @@ private class Factory(private val c: Context) : RemoteViewsService.RemoteViewsFa
         return when (val e = entries.getOrNull(position)) {
             is Entry.Header -> RemoteViews(c.packageName, R.layout.widget_header).apply {
                 setTextViewText(R.id.header_text, e.text)
+                setTextColor(R.id.header_text, Color.parseColor(if (e.alert) "#EF4444" else "#A1A1AA"))
             }
             is Entry.Info, null -> RemoteViews(c.packageName, R.layout.widget_header).apply {
                 setTextViewText(R.id.header_text, (e as? Entry.Info)?.text ?: "")
@@ -116,7 +123,18 @@ private class Factory(private val c: Context) : RemoteViewsService.RemoteViewsFa
             .putExtra(ItemActivity.EXTRA_URGENT, urgent)
             .putExtra(ItemActivity.EXTRA_IMPORTANT, important)
 
-        rv.setOnClickFillInIntent(R.id.item_done, fill(ItemActivity.ACTION_DONE))
+        // Face 1 : la case coche « Fait ». Face 2 : la case ajoute / retire de « Aujourd'hui ».
+        if (Store.face(c) == 0) {
+            rv.setTextViewText(R.id.item_done, "☐")
+            rv.setOnClickFillInIntent(R.id.item_done, fill(ItemActivity.ACTION_DONE))
+        } else {
+            val today = o.optBoolean("aujourdhui")
+            rv.setTextViewText(R.id.item_done, if (today) "☑" else "☐")
+            rv.setOnClickFillInIntent(
+                R.id.item_done,
+                fill(ItemActivity.ACTION_TODAY).putExtra(ItemActivity.EXTRA_TODAY, !today),
+            )
+        }
         rv.setOnClickFillInIntent(R.id.item_badge, fill(ItemActivity.ACTION_FLAGS))
         rv.setOnClickFillInIntent(R.id.item_title, fill(ItemActivity.ACTION_OPEN))
         return rv

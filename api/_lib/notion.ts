@@ -1,4 +1,4 @@
-import { NOTION_VERSION, TASKS_DB } from './config.js';
+import { IDEAS_DB, NOTION_VERSION, TASKS_DB } from './config.js';
 import { chunkText } from '../../src/shared/text.js';
 import type { TaskRow } from '../../src/shared/widget.js';
 
@@ -76,11 +76,22 @@ export async function createPage(databaseId: string, properties: Record<string, 
   return page;
 }
 
+type DbSchema = {
+  properties: Record<string, { type: string; select?: { options: { name: string }[] }; status?: { options: { name: string }[] } }>;
+};
+
 export async function getDomaines(): Promise<string[]> {
-  const db = await call<{ properties: Record<string, { type: string; select?: { options: { name: string }[] } }> }>(
-    `/databases/${TASKS_DB}`,
-  );
+  const db = await call<DbSchema>(`/databases/${TASKS_DB}`);
   return db.properties.Domaine?.select?.options.map((o) => o.name) ?? [];
+}
+
+/** Types et statuts possibles d'une idée (lus dans Ideas & projects). */
+export async function getIdeaOptions(): Promise<{ types: string[]; statuses: string[] }> {
+  const db = await call<DbSchema>(`/databases/${IDEAS_DB}`);
+  return {
+    types: db.properties.Type?.select?.options.map((o) => o.name) ?? [],
+    statuses: db.properties.Status?.status?.options.map((o) => o.name) ?? [],
+  };
 }
 
 type NotionPage = {

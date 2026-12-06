@@ -11,7 +11,7 @@ object Store {
 
     /** 0 = Aujourd'hui / Inbox, 1 = Urgent / Deadlines. */
     fun face(c: Context): Int = prefs(c).getInt("face", 0)
-    fun toggleFace(c: Context) = prefs(c).edit().putInt("face", 1 - face(c)).apply()
+    fun toggleFace(c: Context) { prefs(c).edit().putInt("face", 1 - face(c)).commit() }
 
     fun cache(c: Context): String? = prefs(c).getString("cache", null)
     fun setCache(c: Context, json: String) = prefs(c).edit().putString("cache", json).apply()

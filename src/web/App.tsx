@@ -5,7 +5,7 @@ import { emptyTask, type TaskInput } from '../shared/task';
 import {
   ApiError,
   enqueue,
-  fetchDomaines,
+  fetchOptions,
   flushQueue,
   getCode,
   isRetryable,
@@ -16,7 +16,7 @@ import {
   type Fields,
   type Kind,
 } from './client';
-import { IdeaForm, NoteForm, TaskForm, taskButtonLabel } from './forms';
+import { IdeaForm, NoteForm, TaskForm, emptyIdea, taskButtonLabel } from './forms';
 import { takeShared } from './shared';
 import { closePopup, isPopup, nativeShared, shareCodeWithNative } from './native';
 import { Files, inputClass } from './ui';
@@ -72,9 +72,14 @@ function Capture(props: { onLogout: () => void }) {
   const [tab, setTab] = useState<Kind>(initialTab);
   const [task, setTask] = useState<TaskInput>(emptyTask);
   const [note, setNote] = useState('');
-  const [idea, setIdea] = useState({ title: '', details: '' });
+  const [idea, setIdea] = useState(emptyIdea);
   const [files, setFiles] = useState<File[]>([]);
-  const [domaines, setDomaines] = useState<string[]>(() => JSON.parse(localStorage.getItem('nqa-domaines') ?? '[]'));
+  const [options, setOptions] = useState<{ domaines: string[]; ideaTypes: string[]; ideaStatuses: string[] }>(() => ({
+    domaines: [],
+    ideaTypes: ['App', 'Jeu', 'Autres'],
+    ideaStatuses: ['Idea', 'Todo'],
+    ...JSON.parse(localStorage.getItem('nqa-options') ?? '{}'),
+  }));
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
   const [pending, setPending] = useState(readQueue().length);
@@ -95,10 +100,10 @@ function Capture(props: { onLogout: () => void }) {
 
   // Domaines (vérifie aussi le code), file d'attente, partage.
   useEffect(() => {
-    fetchDomaines()
-      .then((d) => {
-        setDomaines(d);
-        localStorage.setItem('nqa-domaines', JSON.stringify(d));
+    fetchOptions()
+      .then((o) => {
+        setOptions(o);
+        localStorage.setItem('nqa-options', JSON.stringify(o));
       })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {
@@ -123,7 +128,7 @@ function Capture(props: { onLogout: () => void }) {
         else if (s.text) {
           const { title, details } = splitShared(s.text);
           if (kind === 'task') setTask((t) => ({ ...t, title, details }));
-          else setIdea({ title, details: details ?? '' });
+          else setIdea({ ...emptyIdea(), title, details: details ?? '' });
         }
         history.replaceState(null, '', location.pathname + '?tab=' + kind + (isPopup() ? '&popup=1' : ''));
       });
@@ -147,7 +152,7 @@ function Capture(props: { onLogout: () => void }) {
   const reset = () => {
     if (tab === 'task') setTask(emptyTask());
     if (tab === 'note') setNote('');
-    if (tab === 'idea') setIdea({ title: '', details: '' });
+    if (tab === 'idea') setIdea(emptyIdea());
     setFiles([]);
     setFormKey((k) => k + 1);
   };
@@ -198,9 +203,9 @@ function Capture(props: { onLogout: () => void }) {
       {pending > 0 && <div className="px-4 text-xs text-amber-400">En attente ({pending})</div>}
 
       <main key={`${tab}-${formKey}`} className="flex-1 overflow-y-auto p-4 space-y-5">
-        {tab === 'task' && <TaskForm value={task} onChange={setTask} domaines={domaines} />}
+        {tab === 'task' && <TaskForm value={task} onChange={setTask} domaines={options.domaines} />}
         {tab === 'note' && <NoteForm value={note} onChange={setNote} />}
-        {tab === 'idea' && <IdeaForm value={idea} onChange={setIdea} />}
+        {tab === 'idea' && <IdeaForm value={idea} onChange={setIdea} types={options.ideaTypes} statuses={options.ideaStatuses} />}
         <Files files={files} onRemove={(i) => setFiles(files.filter((_, j) => j !== i))} />
       </main>
 
