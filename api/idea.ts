@@ -1,7 +1,7 @@
-import { IDEAS_DB } from './_lib/config';
-import { checkAuth, error, json, notionFailure } from './_lib/http';
-import { attachmentBlocks, readInput } from './_lib/input';
-import { createPage, paragraphs } from './_lib/notion';
+import { IDEAS_DB } from './_lib/config.js';
+import { checkAuth, error, json, notionFailure } from './_lib/http.js';
+import { attachmentBlocks, readInput } from './_lib/input.js';
+import { createPage, paragraphs } from './_lib/notion.js';
 
 /** Crée une idée d'appli dans Ideas & projects (Type App, Status Idea). */
 export async function POST(request: Request): Promise<Response> {

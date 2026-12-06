@@ -1,4 +1,4 @@
-import { daysUntil } from './dates';
+import { daysUntil } from './dates.js';
 
 export interface TaskRow {
   id: string;

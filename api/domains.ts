@@ -1,5 +1,5 @@
-import { checkAuth, json, notionFailure } from './_lib/http';
-import { getDomaines } from './_lib/notion';
+import { checkAuth, json, notionFailure } from './_lib/http.js';
+import { getDomaines } from './_lib/notion.js';
 
 /** Options du Domaine, lues dans Notion (sert aussi à vérifier le code d'accès). */
 export async function GET(request: Request): Promise<Response> {

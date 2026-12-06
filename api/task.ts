@@ -1,8 +1,8 @@
-import { TASKS_DB } from './_lib/config';
-import { checkAuth, error, json, notionFailure } from './_lib/http';
-import { attachmentBlocks, readInput } from './_lib/input';
-import { createPage, getDomaines, paragraphs } from './_lib/notion';
-import { destinationOf, parseTaskInput, taskProperties } from '../src/shared/task';
+import { TASKS_DB } from './_lib/config.js';
+import { checkAuth, error, json, notionFailure } from './_lib/http.js';
+import { attachmentBlocks, readInput } from './_lib/input.js';
+import { createPage, getDomaines, paragraphs } from './_lib/notion.js';
+import { destinationOf, parseTaskInput, taskProperties } from '../src/shared/task.js';
 
 /** Crée une tâche dans la base Tâches. */
 export async function POST(request: Request): Promise<Response> {

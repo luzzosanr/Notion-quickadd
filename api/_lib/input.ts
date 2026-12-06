@@ -1,5 +1,5 @@
-import { MAX_UPLOAD_BYTES } from './config';
-import { calloutWarning, uploadFileBlock } from './notion';
+import { MAX_UPLOAD_BYTES } from './config.js';
+import { calloutWarning, uploadFileBlock } from './notion.js';
 
 export interface RawInput {
   fields: Record<string, unknown>;

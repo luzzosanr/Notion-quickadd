@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, noteStamp, presetDate, presetOf } from './dates';
-import { chunkText, isBlank, splitShared } from './text';
-import { destinationOf, emptyTask, parseTaskInput, taskProperties } from './task';
-import { buildWidgetData, type TaskRow } from './widget';
+import { daysUntil, noteStamp, presetDate, presetOf } from './dates.js';
+import { chunkText, isBlank, splitShared } from './text.js';
+import { destinationOf, emptyTask, parseTaskInput, taskProperties } from './task.js';
+import { buildWidgetData, type TaskRow } from './widget.js';
 
 // Samedi 5 décembre 2026, 10:07
 const SAT = new Date(2026, 11, 5, 10, 7);

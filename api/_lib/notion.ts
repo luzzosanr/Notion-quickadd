@@ -1,6 +1,6 @@
-import { NOTION_VERSION, TASKS_DB } from './config';
-import { chunkText } from '../../src/shared/text';
-import type { TaskRow } from '../../src/shared/widget';
+import { NOTION_VERSION, TASKS_DB } from './config.js';
+import { chunkText } from '../../src/shared/text.js';
+import type { TaskRow } from '../../src/shared/widget.js';
 
 const API = 'https://api.notion.com/v1';
 

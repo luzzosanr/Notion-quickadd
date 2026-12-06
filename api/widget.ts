@@ -1,7 +1,7 @@
-import { PLANIFIER_PAGE } from './_lib/config';
-import { checkAuth, error, json, notionFailure } from './_lib/http';
-import { openTasks, updateTask } from './_lib/notion';
-import { buildWidgetData } from '../src/shared/widget';
+import { PLANIFIER_PAGE } from './_lib/config.js';
+import { checkAuth, error, json, notionFailure } from './_lib/http.js';
+import { openTasks, updateTask } from './_lib/notion.js';
+import { buildWidgetData } from '../src/shared/widget.js';
 
 /** « Aujourd'hui » vu depuis Paris (le serveur Vercel tourne en UTC). */
 function parisNow(): Date {

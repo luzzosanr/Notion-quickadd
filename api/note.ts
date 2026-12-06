@@ -1,8 +1,8 @@
-import { NOTES_PAGE } from './_lib/config';
-import { checkAuth, error, json, notionFailure } from './_lib/http';
-import { attachmentBlocks, readInput } from './_lib/input';
-import { appendBlocks, paragraphs } from './_lib/notion';
-import { noteStamp } from '../src/shared/dates';
+import { NOTES_PAGE } from './_lib/config.js';
+import { checkAuth, error, json, notionFailure } from './_lib/http.js';
+import { attachmentBlocks, readInput } from './_lib/input.js';
+import { appendBlocks, paragraphs } from './_lib/notion.js';
+import { noteStamp } from '../src/shared/dates.js';
 
 /** Ajoute une note en bas de la page Notes. */
 export async function POST(request: Request): Promise<Response> {
