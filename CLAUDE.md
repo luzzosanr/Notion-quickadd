@@ -1,7 +1,7 @@
 # Notion Quick Add — règles du projet
 
 Appli perso de Japon : saisie rapide (Tâche / Note / Idée) vers Notion + widget Android.
-PWA React (Vite, Tailwind) sur Vercel, API serveur dans `api/`, enveloppe Android (TWA + widget) dans `android/`.
+PWA React (Vite, Tailwind) sur Vercel, API serveur dans `api/`, appli Android dans `android/` : saisie en pop-up (WebView flottante, se ferme après un envoi réussi), widget, 3 entrées de partage, TWA plein écran pour le lien du QR code.
 Cahier des charges : dossier fonctionnel « Saisie rapide + widget Notion » (conversation de création).
 
 ## 🔒 Sécurité — PRIORITÉ ABSOLUE (dépôt PUBLIC)
@@ -11,6 +11,7 @@ Cahier des charges : dossier fonctionnel « Saisie rapide + widget Notion » (co
   - Clé de signature Android : uniquement les secrets GitHub `ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD`.
   - `.env*`, `*.jks`, `*.keystore` sont ignorés par Git ; ne pas forcer leur ajout.
 - La clé Notion n'est **jamais** envoyée au navigateur ni à l'APK : seul le code `api/` l'utilise.
+- Le pont JavaScript du pop-up (`QuickAddNative`) n'est exposé qu'à notre domaine : toute autre adresse s'ouvre hors de la WebView.
 - Toute route `api/` commence par `checkAuth()` (code d'accès comparé en temps constant).
 - Les erreurs renvoyées au client ne contiennent ni clé ni détail interne de Notion.
 - `api/widget` ne modifie que des pages de la base Tâches (vérification du parent).

@@ -1,0 +1,154 @@
+import { useRef, useState } from 'react';
+import { PRESET_LABELS, presetDate, presetOf, type DeadlinePreset } from '../shared/dates';
+import { DUREE_PRESETS, destinationOf, type TaskInput } from '../shared/task';
+import { Chip, Row, Switch, inputClass } from './ui';
+
+export function TaskForm(props: { value: TaskInput; onChange: (t: TaskInput) => void; domaines: string[] }) {
+  const t = props.value;
+  const set = (p: Partial<TaskInput>) => props.onChange({ ...t, ...p });
+  const [showDetails, setShowDetails] = useState(Boolean(t.details));
+  const dateRef = useRef<HTMLInputElement>(null);
+  const now = new Date();
+  const activePreset = presetOf(t.deadline, now);
+  const customDuree = t.duree !== undefined && !DUREE_PRESETS.includes(t.duree as never);
+
+  return (
+    <div className="space-y-5">
+      <input
+        autoFocus
+        className={inputClass}
+        placeholder="Tâche…"
+        value={t.title}
+        onChange={(e) => set({ title: e.target.value })}
+        enterKeyHint="done"
+      />
+
+      <div className="flex gap-2">
+        <Chip tone="red" active={t.urgent} onClick={() => set({ urgent: !t.urgent })}>
+          Urgent
+        </Chip>
+        <Chip tone="amber" active={t.important} onClick={() => set({ important: !t.important })}>
+          Important
+        </Chip>
+      </div>
+
+      <Row label="Domaine">
+        {props.domaines.map((d) => (
+          <Chip key={d} active={t.domaine === d} onClick={() => set({ domaine: t.domaine === d ? undefined : d })}>
+            {d}
+          </Chip>
+        ))}
+        {!props.domaines.length && <span className="text-sm text-zinc-500">Chargement…</span>}
+      </Row>
+
+      <Row label="Durée (min)">
+        {DUREE_PRESETS.map((d) => (
+          <Chip key={d} active={t.duree === d} onClick={() => set({ duree: t.duree === d ? undefined : d })}>
+            {d}
+          </Chip>
+        ))}
+        <input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          placeholder="autre"
+          className={`w-24 rounded-full border px-3 py-2 text-sm bg-zinc-900 outline-none ${
+            customDuree ? 'border-zinc-100' : 'border-zinc-700'
+          }`}
+          value={customDuree ? t.duree : ''}
+          onChange={(e) => set({ duree: e.target.value ? Number(e.target.value) : undefined })}
+        />
+      </Row>
+
+      <Row label="Deadline">
+        {(Object.keys(PRESET_LABELS) as DeadlinePreset[]).map((p) => (
+          <Chip
+            key={p}
+            active={activePreset === p}
+            onClick={() => set({ deadline: activePreset === p ? undefined : presetDate(p, now) })}
+          >
+            {PRESET_LABELS[p]}
+          </Chip>
+        ))}
+        <Chip
+          active={Boolean(t.deadline && !activePreset)}
+          onClick={() => {
+            const el = dateRef.current;
+            if (!el) return;
+            if (typeof el.showPicker === 'function') el.showPicker();
+            else el.click();
+          }}
+        >
+          📅 {t.deadline && !activePreset ? t.deadline.split('-').reverse().slice(0, 2).join('/') : ''}
+        </Chip>
+        {t.deadline && !activePreset && (
+          <button type="button" className="text-sm text-zinc-400" onClick={() => set({ deadline: undefined })}>
+            ✕
+          </button>
+        )}
+        <input
+          ref={dateRef}
+          type="date"
+          className="sr-only"
+          tabIndex={-1}
+          value={t.deadline ?? ''}
+          onChange={(e) => set({ deadline: e.target.value || undefined })}
+        />
+      </Row>
+
+      <Switch label="Aujourd'hui" checked={t.aujourdhui} onChange={(v) => set({ aujourdhui: v })} />
+
+      {showDetails ? (
+        <textarea
+          className={`${inputClass} min-h-28`}
+          placeholder="Détails…"
+          value={t.details ?? ''}
+          onChange={(e) => set({ details: e.target.value })}
+        />
+      ) : (
+        <button type="button" className="text-sm text-zinc-400" onClick={() => setShowDetails(true)}>
+          + Détails
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function taskButtonLabel(t: TaskInput) {
+  return destinationOf(t) === 'inbox' ? 'Envoyer → Inbox' : 'Envoyer → Planifier';
+}
+
+export function NoteForm(props: { value: string; onChange: (v: string) => void }) {
+  return (
+    <textarea
+      autoFocus
+      className={`${inputClass} min-h-48`}
+      placeholder="Note à garder (email, numéro, info…)"
+      value={props.value}
+      onChange={(e) => props.onChange(e.target.value)}
+    />
+  );
+}
+
+export function IdeaForm(props: {
+  value: { title: string; details: string };
+  onChange: (v: { title: string; details: string }) => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <input
+        autoFocus
+        className={inputClass}
+        placeholder="Idée d'appli…"
+        value={props.value.title}
+        onChange={(e) => props.onChange({ ...props.value, title: e.target.value })}
+      />
+      <textarea
+        className={`${inputClass} min-h-36`}
+        placeholder="Détails (facultatif)"
+        value={props.value.details}
+        onChange={(e) => props.onChange({ ...props.value, details: e.target.value })}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quick Add</string>
+    <string name="share_note">Note</string>
+    <string name="share_task">Tâche</string>
+    <string name="share_idea">Idée</string>
+    <string name="widget_name">Tâches Notion</string>
+    <string name="widget_description">Aujourd\'hui, Inbox, Urgent et deadlines</string>
+</resources>
