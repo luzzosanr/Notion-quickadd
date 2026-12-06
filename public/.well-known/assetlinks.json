@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fr.japon.quickadd",
+      "sha256_cert_fingerprints": [
+        "F3:C3:33:FF:66:B7:83:0D:65:62:3B:4A:BC:90:C5:93:FA:D8:62:8B:85:F3:E3:94:27:58:EB:C9:47:77:10:ED"
+      ]
+    }
+  }
+]
