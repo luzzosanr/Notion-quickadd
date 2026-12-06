@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+keystore*.b64
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.tsbuildinfo
