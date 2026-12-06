@@ -6,7 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.LinearLayout
-import android.widget.Switch
+import android.widget.CheckBox
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.widget.Toast
 import org.json.JSONObject
 
@@ -54,15 +56,26 @@ class ItemActivity : Activity() {
 
     private fun flagsDialog(id: String) {
         val pad = (16 * resources.displayMetrics.density).toInt()
-        val urgent = Switch(this).apply { text = "Urgent"; isChecked = intent.getBooleanExtra(EXTRA_URGENT, false) }
-        val important = Switch(this).apply { text = "Important"; isChecked = intent.getBooleanExtra(EXTRA_IMPORTANT, false) }
-        val box = LinearLayout(this).apply {
+        val builder = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        // Les cases sont créées avec le thème de la fenêtre (sinon elles sont invisibles sur fond sombre).
+        val ctx = builder.context
+        fun box(label: String, checked: Boolean) = CheckBox(ctx).apply {
+            text = label
+            textSize = 18f
+            isChecked = checked
+            setTextColor(Color.WHITE)
+            buttonTintList = ColorStateList.valueOf(Color.parseColor(if (label == "Urgent") "#EF4444" else "#F59E0B"))
+            setPadding(pad / 2, pad / 2, 0, pad / 2)
+        }
+        val urgent = box("Urgent", intent.getBooleanExtra(EXTRA_URGENT, false))
+        val important = box("Important", intent.getBooleanExtra(EXTRA_IMPORTANT, false))
+        val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad * 2, pad, pad * 2, 0)
             addView(urgent)
             addView(important)
         }
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        builder
             .setTitle(intent.getStringExtra(EXTRA_TITLE))
             .setView(box)
             .setNegativeButton("Annuler") { _, _ -> finish() }
