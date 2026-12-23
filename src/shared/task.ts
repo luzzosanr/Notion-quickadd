@@ -5,6 +5,7 @@ export interface TaskInput {
   domaine?: string;
   duree?: number;
   deadline?: string; // AAAA-MM-JJ
+  apparait?: string; // AAAA-MM-JJ : rappel, arrive dans Aujourd'hui à cette date
   aujourdhui: boolean;
   details?: string;
 }
@@ -33,6 +34,8 @@ export function parseTaskInput(raw: unknown): TaskInput | string {
   if (duree !== undefined && (!Number.isFinite(duree) || duree <= 0 || duree > 100_000)) return 'Durée invalide';
   const deadline = typeof r.deadline === 'string' && r.deadline ? r.deadline : undefined;
   if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return 'Deadline invalide';
+  const apparait = typeof r.apparait === 'string' && r.apparait ? r.apparait : undefined;
+  if (apparait && !/^\d{4}-\d{2}-\d{2}$/.test(apparait)) return 'Date « Apparaît le » invalide';
   const domaine = typeof r.domaine === 'string' && r.domaine.trim() ? r.domaine.trim() : undefined;
   const details = typeof r.details === 'string' && r.details.trim() ? r.details : undefined;
   return {
@@ -43,6 +46,7 @@ export function parseTaskInput(raw: unknown): TaskInput | string {
     domaine,
     duree,
     deadline,
+    apparait,
     details,
   };
 }
@@ -60,6 +64,7 @@ export function taskProperties(t: TaskInput, allowedDomaines?: string[]) {
       Domaine: domaineOk ? { select: { name: t.domaine } } : { select: null },
       Durée: { number: t.duree ?? null },
       Deadline: t.deadline ? { date: { start: t.deadline } } : { date: null },
+      'Apparaît le': t.apparait ? { date: { start: t.apparait } } : { date: null },
     },
     droppedDomaine: Boolean(t.domaine && !domaineOk),
   };

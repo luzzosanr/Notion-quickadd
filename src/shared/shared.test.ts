@@ -69,6 +69,8 @@ describe('tâche', () => {
     expect(parseTaskInput({ title: '  ' })).toBe('Titre obligatoire');
     expect(parseTaskInput({ title: 'a', duree: -3 })).toBe('Durée invalide');
     expect(parseTaskInput({ title: 'a', deadline: 'demain' })).toBe('Deadline invalide');
+    expect(parseTaskInput({ title: 'a', apparait: 'lundi' })).toBe('Date « Apparaît le » invalide');
+    expect(parseTaskInput({ title: 'a', apparait: '2026-12-26' })).toMatchObject({ apparait: '2026-12-26' });
     expect(parseTaskInput({ title: ' "a" 😀 ', urgent: 'true', duree: '45' })).toMatchObject({
       title: '"a" 😀',
       urgent: true,
@@ -105,6 +107,9 @@ describe('widget', () => {
     base({ title: 'deadline-loin', deadline: '2026-12-13', domaine: 'Admin', duree: 15 }),
     base({ title: 'depassee', deadline: '2026-12-01', domaine: 'Admin', duree: 15 }),
     base({ title: 'faite', fait: true, aujourdhui: true, urgent: true }),
+    base({ title: 'rappel-arrive', apparait: '2026-12-05', domaine: 'Admin', duree: 15 }),
+    base({ title: 'rappel-futur', apparait: '2026-12-06', urgent: true, deadline: '2026-12-07', domaine: 'Admin', duree: 15 }),
+    base({ title: 'rappel-futur-inbox', apparait: '2026-12-20' }),
   ];
   const w = buildWidgetData(rows, SAT);
   const names = (l: { title: string }[]) => l.map((i) => i.title);
@@ -113,12 +118,16 @@ describe('widget', () => {
     expect(w.retard[0].overdue).toBe(true);
   });
   it('face 1', () => {
-    expect(names(w.aujourdhui)).toEqual(['jour']);
-    expect(w.aujourdhui[0].aujourdhui).toBe(true);
+    expect(names(w.aujourdhui)).toEqual(['jour', 'rappel-arrive']);
+    expect(w.aujourdhui.every((i) => i.aujourdhui)).toBe(true);
     expect(names(w.inbox)).toEqual(['inbox']);
   });
   it('face 2 : urgent (important ou non), deadlines ≤ 7 j non dépassées', () => {
     expect(names(w.urgent)).toEqual(['urgent-seul']);
     expect(names(w.deadlines)).toEqual(['deadline-proche']);
+  });
+  it('rappel futur : caché de toutes les sections', () => {
+    const all = [...w.retard, ...w.aujourdhui, ...w.inbox, ...w.urgent, ...w.deadlines];
+    expect(names(all).filter((n) => n.startsWith('rappel-futur'))).toEqual([]);
   });
 });
