@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { PRESET_LABELS, presetDate, presetOf, type DeadlinePreset } from '../shared/dates';
+import { PRESET_LABELS, daysUntil, presetDate, presetOf, type DeadlinePreset } from '../shared/dates';
 import { DUREE_PRESETS, destinationOf, type TaskInput } from '../shared/task';
 import { Chip, Row, Switch, inputClass } from './ui';
 
@@ -7,9 +7,7 @@ export function TaskForm(props: { value: TaskInput; onChange: (t: TaskInput) => 
   const t = props.value;
   const set = (p: Partial<TaskInput>) => props.onChange({ ...t, ...p });
   const [showDetails, setShowDetails] = useState(Boolean(t.details));
-  const dateRef = useRef<HTMLInputElement>(null);
   const now = new Date();
-  const activePreset = presetOf(t.deadline, now);
   const customDuree = t.duree !== undefined && !DUREE_PRESETS.includes(t.duree as never);
 
   return (
@@ -60,41 +58,9 @@ export function TaskForm(props: { value: TaskInput; onChange: (t: TaskInput) => 
         />
       </Row>
 
-      <Row label="Deadline">
-        {(Object.keys(PRESET_LABELS) as DeadlinePreset[]).map((p) => (
-          <Chip
-            key={p}
-            active={activePreset === p}
-            onClick={() => set({ deadline: activePreset === p ? undefined : presetDate(p, now) })}
-          >
-            {PRESET_LABELS[p]}
-          </Chip>
-        ))}
-        <Chip
-          active={Boolean(t.deadline && !activePreset)}
-          onClick={() => {
-            const el = dateRef.current;
-            if (!el) return;
-            if (typeof el.showPicker === 'function') el.showPicker();
-            else el.click();
-          }}
-        >
-          📅 {t.deadline && !activePreset ? t.deadline.split('-').reverse().slice(0, 2).join('/') : ''}
-        </Chip>
-        {t.deadline && !activePreset && (
-          <button type="button" className="text-sm text-zinc-400" onClick={() => set({ deadline: undefined })}>
-            ✕
-          </button>
-        )}
-        <input
-          ref={dateRef}
-          type="date"
-          className="sr-only"
-          tabIndex={-1}
-          value={t.deadline ?? ''}
-          onChange={(e) => set({ deadline: e.target.value || undefined })}
-        />
-      </Row>
+      <DateRow label="Deadline" value={t.deadline} onChange={(deadline) => set({ deadline })} now={now} />
+
+      <DateRow label="Apparaît le" value={t.apparait} onChange={(apparait) => set({ apparait })} now={now} />
 
       <Switch label="Aujourd'hui" checked={t.aujourdhui} onChange={(v) => set({ aujourdhui: v })} />
 
@@ -114,7 +80,50 @@ export function TaskForm(props: { value: TaskInput; onChange: (t: TaskInput) => 
   );
 }
 
+/** Ligne de date : raccourcis Aujourd'hui / Demain / Lundi + calendrier. */
+function DateRow(props: { label: string; value?: string; onChange: (v?: string) => void; now: Date }) {
+  const { value, onChange, now } = props;
+  const dateRef = useRef<HTMLInputElement>(null);
+  const activePreset = presetOf(value, now);
+  return (
+    <Row label={props.label}>
+      {(Object.keys(PRESET_LABELS) as DeadlinePreset[]).map((p) => (
+        <Chip key={p} active={activePreset === p} onClick={() => onChange(activePreset === p ? undefined : presetDate(p, now))}>
+          {PRESET_LABELS[p]}
+        </Chip>
+      ))}
+      <Chip
+        active={Boolean(value && !activePreset)}
+        onClick={() => {
+          const el = dateRef.current;
+          if (!el) return;
+          if (typeof el.showPicker === 'function') el.showPicker();
+          else el.click();
+        }}
+      >
+        📅 {value && !activePreset ? shortDate(value) : ''}
+      </Chip>
+      {value && !activePreset && (
+        <button type="button" className="text-sm text-zinc-400" onClick={() => onChange(undefined)}>
+          ✕
+        </button>
+      )}
+      <input
+        ref={dateRef}
+        type="date"
+        className="sr-only"
+        tabIndex={-1}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value || undefined)}
+      />
+    </Row>
+  );
+}
+
+const shortDate = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
+
 export function taskButtonLabel(t: TaskInput) {
+  if (t.apparait && daysUntil(t.apparait, new Date()) > 0) return `Envoyer → Rappel du ${shortDate(t.apparait)}`;
   return destinationOf(t) === 'inbox' ? 'Envoyer → Inbox' : 'Envoyer → Planifier';
 }
 

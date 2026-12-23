@@ -115,6 +115,7 @@ function toRow(p: NotionPage): TaskRow {
     domaine: pr.Domaine?.select?.name ?? undefined,
     duree: typeof pr.Durée?.number === 'number' ? pr.Durée.number : undefined,
     deadline: pr.Deadline?.date?.start ?? undefined,
+    apparait: pr['Apparaît le']?.date?.start ?? undefined,
     created: p.created_time,
   };
 }
